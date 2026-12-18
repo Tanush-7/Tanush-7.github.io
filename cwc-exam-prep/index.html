@@ -31,8 +31,9 @@ ul.bul li{margin:0 0 6px}
 .card h4{margin:0 0 4px;font:600 15px/1.4 system-ui,sans-serif}
 .card p{margin:0 0 6px;color:var(--ink2);font-size:14px}
 .card .done{color:var(--teal);font-size:13px}
-.ck{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.ck{display:flex;gap:12px;align-items:flex-start}
 .ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--teal);flex:0 0 auto}
+.ck label{cursor:pointer;display:block}
 .ck.on h4{color:var(--ink2);text-decoration:line-through}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .btn.sec{background:#fff;color:var(--ink)}
@@ -164,8 +165,9 @@ function planView(){
  var h='<div class="group"><p class="label">Checkpoints</p><h2>13 days, one checkpoint at a time</h2>'+
  '<p>Tick a day when its done-when line is true, not when the drill is merely finished. '+done+' of '+PLAN.length+' done.</p>';
  PLAN.forEach(function(p){
-  h+='<div class="card"><label class="ck'+(ticks[p.id]?' on':'')+'"><input type="checkbox" data-cp="'+p.id+'"'+(ticks[p.id]?' checked':'')+'>'+
-  '<span><h4>'+esc(p.date)+' &middot; '+esc(p.title)+'</h4><p>'+esc(p.detail)+'</p><p class="done">Done when: '+esc(p.done)+'</p></span></label></div>';
+  var cid='cp-'+p.id;
+  h+='<div class="card"><div class="ck'+(ticks[p.id]?' on':'')+'"><input type="checkbox" id="'+cid+'" data-cp="'+p.id+'"'+(ticks[p.id]?' checked':'')+'>'+
+  '<label for="'+cid+'"><h4>'+esc(p.date)+' &middot; '+esc(p.title)+'</h4><p>'+esc(p.detail)+'</p><p class="done">Done when: '+esc(p.done)+'</p></label></div></div>';
  });
  h+='</div>';
  h+='<div class="group"><p class="label">The paper</p><h2>What you are actually sitting</h2>'+
@@ -290,7 +292,7 @@ function render(){
    var id=e.target.getAttribute("data-cp");
    if(e.target.checked)ticks[id]=true;else delete ticks[id];
    save("cwc.plan.v1",ticks);
-   var lab=e.target.closest(".ck");if(lab)lab.classList.toggle("on",e.target.checked);
+   var lab=e.target.parentNode;if(lab&&lab.classList.contains("ck"))lab.classList.toggle("on",e.target.checked);
   });
  }
  var starts=app.querySelectorAll("[data-start]");
